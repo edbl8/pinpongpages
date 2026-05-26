@@ -286,6 +286,23 @@ button:hover{
 
         </div>
 
+        <div style="margin-top:15px;">
+            <input
+                type="number"
+                id="shootCount"
+                min="1"
+                max="100"
+                value="5"
+                style="width:80px; padding:6px;"
+            >
+
+            <button
+                class="btn-red"
+                onclick="autoShootBall()"
+            >
+                Auto Shoot
+            </button>
+        </div>
     </div>
 
     <!-- STATS -->
@@ -539,6 +556,27 @@ function shootBall(){
     document.getElementById("serveCount").innerText =
         serveCounter;
 }
+
+// =========================
+// SHOOT
+// =========================
+
+function autoShootBall(){
+
+    let count =
+        parseInt(document.getElementById("shootCount").value);
+
+
+
+    count = Math.max(1, Math.min(25, count));
+
+    document.getElementById("shootCount").value = count;
+
+    sendCommand(`CMD:SHOOT:COUNT:${count}`);
+
+}
+
+
 
 // =========================
 // UPDATE HEATMAP
