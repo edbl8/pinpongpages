@@ -395,13 +395,13 @@ client.on('message', function (topic, message) {
     /*
     Förväntat format:
     10,20,30...
-    64 värden
+    65 värden
     */
 
     const values =
         msg.split(',').map(Number);
 
-    if(values.length === 64){
+    if(values.length === 65){
 
         updateHeatmap(values);
     }
@@ -517,8 +517,8 @@ function setPreset(type){
     // BACK SPIN
     else if(type === "BACK"){
 
-        m1 = 750;
-        m2 = 900;
+        m1 = 600;
+        m2 = 700;
     }
 
     // FLAT
@@ -570,7 +570,10 @@ function autoShootBall(){
 
     count = Math.max(1, Math.min(25, count));
 
-    document.getElementById("shootCount").value = count;
+    serveCounter = serveCounter + count;
+
+    document.getElementById("serveCount").innerText =
+        serveCounter;
 
     sendCommand(`CMD:SHOOT:COUNT:${count}`);
 
@@ -587,16 +590,43 @@ function updateHeatmap(values){
     const cells =
         document.querySelectorAll(".cell");
 
+    const minTemp = 20;
+    const maxTemp = 28;
+
     values.forEach((temp, index) => {
 
-        const red =
-            Math.min(255, temp * 5);
+        if (index > 63) {
 
-        const blue =
-            255 - red;
+            serveCounter = serveCounter + temp;
 
-        cells[index].style.background =
-            `rgb(${red},0,${blue})`;
+            document.getElementById("serveCount").innerText =
+                serveCounter;
+
+        } else {
+
+            // spegelvänd rad
+            const swappedIndex =
+                Math.floor(index / 8) * 8 +
+                (7 - (index % 8));
+
+            let normalized =
+                (temp - minTemp) /
+                (maxTemp - minTemp);
+
+            normalized =
+                Math.max(0,
+                Math.min(1, normalized));
+
+            const red =
+                Math.floor(normalized * 255);
+
+            const blue =
+                Math.floor((1 - normalized) * 255);
+
+            cells[swappedIndex].style.background =
+                `rgb(${red},0,${blue})`;
+        }
+
     });
 }
 
